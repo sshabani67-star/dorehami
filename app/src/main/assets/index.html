@@ -165,8 +165,10 @@ if(window.AndroidBridge){try{let raw=AndroidBridge.getSubscriptions();let subs=J
 document.getElementById('smsModal').classList.add('open');
 }
 function closeSms(){document.getElementById('smsModal').classList.remove('open');smsDraft=null}
-function confirmSms(){if(!smsDraft)return;let phone=document.getElementById('smsPhone').value.trim(),message=document.getElementById('smsText').value.trim(),sim=parseInt(document.getElementById('simSelect').value,10);
-if(!phone||!message)return alert('شماره و متن پیامک لازم است.');
+function confirmSms(){
+alert('دکمه ارسال فعال است');
+if(!smsDraft)return;
+let phone=document.getElementById('smsPhone').value.trim(),message=document.getElementById('smsText').value.trim(),sim=parseInt(document.getElementById('simSelect').value,10);if(!phone||!message)return alert('شماره و متن پیامک لازم است.');
 if(!window.AndroidBridge){return alert('ارسال پیامک فقط در نسخه نصب‌شده اندروید امکان‌پذیر است.')}
 if(!confirm('پیامک برای '+smsDraft.person+' ارسال شود؟'))return;
 AndroidBridge.sendSms(phone,message,sim);
