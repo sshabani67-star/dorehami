@@ -40,7 +40,17 @@ opacity:.22;pointer-events:none
 }
 .priority-actions{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
 .priority-actions button{border:0;border-radius:8px;padding:7px 10px;font-size:11px}
-</style></head>
+.card.priority-yellow{background:#fff3b0;border:2px solid #e5b800}
+.card.priority-orange{background:#ffd0a3;border:2px solid #ed851f}
+.card.priority-red{background:#ffb3b3;border:2px solid #dc2626;position:relative}
+.priority-red::after{
+content:"×";position:absolute;top:50%;left:50%;
+transform:translate(-50%,-50%);
+font-size:65px;font-weight:bold;color:#dc2626;
+opacity:.22;pointer-events:none
+}
+.priority-actions{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.priority-actions button{border:0;border-radius:8px;padding:7px 10px;font-size:11px}</style></head>
 <body><main class="app">
 <header class="top"><h1>دورهمی</h1><p>مدیریت کارهای جلسات و پیگیری تیم</p></header>
 <nav class="tabs">
