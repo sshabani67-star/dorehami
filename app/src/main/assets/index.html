@@ -29,6 +29,17 @@
 .personbox{background:#fff;border:1px solid #e8ebf2;border-radius:13px;padding:12px;margin-bottom:9px}
 .personhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.personhead b{font-size:13px}
 .smsbtn{background:#07865c;color:#fff}.hint{font-size:11px;color:#7a8497;line-height:1.8}
+  .card.priority-yellow{background:#fff3b0;border:2px solid #e5b800}
+.card.priority-orange{background:#ffd0a3;border:2px solid #ed851f}
+.card.priority-red{background:#ffb3b3;border:2px solid #dc2626;position:relative}
+.priority-red::after{
+content:"×";position:absolute;top:50%;left:50%;
+transform:translate(-50%,-50%);
+font-size:65px;font-weight:bold;color:#dc2626;
+opacity:.22;pointer-events:none
+}
+.priority-actions{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.priority-actions button{border:0;border-radius:8px;padding:7px 10px;font-size:11px}
 </style></head>
 <body><main class="app">
 <header class="top"><h1>دورهمی</h1><p>مدیریت کارهای جلسات و پیگیری تیم</p></header>
@@ -87,8 +98,27 @@ let people={};arr.forEach(t=>{let k=(t.person||'بدون نام').trim();(people
 return Object.keys(people).map(p=>`<div class="personbox"><div class="personhead"><b>${esc(p)} · ${people[p].length} کار جدید</b><button class="small smsbtn" onclick="prepareSms(${JSON.stringify(p)})">ارسال پیامک</button></div><div class="hint">${people[p].map(t=>'• '+esc(t.title)).join('<br>')}</div><div class="hint">شماره: ${esc(people[p].find(t=>t.phone)?.phone||'ثبت نشده')}</div></div>`).join('')+
 arr.map(card).join('');
 }
-function card(t){return `<article class="card ${t.status==='done'?'done':''}"><div class="row"><button class="check" onclick="advance(${Number(t.id)})">${t.status==='done'?'✓':''}</button><div style="flex:1"><div class="title">${esc(t.title)}</div><div class="meta">مسئول: ${esc(t.person||'-')} · تلفن: ${esc(t.phone||'ثبت نشده')}<br>مطرح‌شده: ${esc(t.date)}<br>جلسه: ${esc(t.meeting)}</div></div></div><div class="actions"><button class="small" onclick="editTask(${Number(t.id)})">ویرایش</button>${t.status!=='new'?`<button class="small" onclick="back(${Number(t.id)})">↩ برگشت</button>`:''}<button class="small danger" onclick="removeTask(${Number(t.id)})">حذف</button></div></article>`}
-function advance(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=t.status==='new'?'current':'done';persist();render()}
+function card(t){
+let priority=t.priority||'';
+return `<article class="card ${t.status==='done'?'done':''} ${priority?'priority-'+priority:''}">
+<div class="row">
+<button class="check" onclick="advance(${Number(t.id)})">${t.status==='done'?'✓':''}</button>
+<div style="flex:1">
+<div class="title">${esc(t.title)}</div>
+<div class="meta">مسئول: ${esc(t.person||'-')} · تلفن: ${esc(t.phone||'ثبت نشده')}<br>مطرح‌شده: ${esc(t.date)}<br>جلسه: ${esc(t.meeting)}</div>
+</div></div>
+<div class="priority-actions">
+<button style="background:#facc15;color:#422006" onclick="setPriority(${Number(t.id)},'yellow')">زرد · هشدار</button>
+<button style="background:#fb923c;color:#431407" onclick="setPriority(${Number(t.id)},'orange')">نارنجی · نزدیک خطر</button>
+<button style="background:#ef4444;color:white" onclick="setPriority(${Number(t.id)},'red')">قرمز · تعیین تکلیف</button>
+<button style="background:#e5e7eb" onclick="setPriority(${Number(t.id)},'')">حذف رنگ</button>
+</div>
+<div class="actions">
+<button class="small" onclick="editTask(${Number(t.id)})">ویرایش</button>
+${t.status!=='new'?`<button class="small" onclick="back(${Number(t.id)})">↩ برگشت</button>`:''}
+<button class="small danger" onclick="removeTask(${Number(t.id)})">حذف</button>
+</div></article>`
+}function advance(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=t.status==='new'?'current':'done';persist();render()}
 function back(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=t.status==='done'?'current':'new';persist();render()}
 function removeTask(id){if(confirm('این کار برای همیشه حذف شود؟')){tasks=tasks.filter(x=>x.id!==id);persist();render()}}
 function openModal(){editingId=null;imported=[];document.getElementById('formHeading').textContent='ثبت کار';['title','person','phone'].forEach(x=>document.getElementById(x).value='');document.getElementById('date').value='';document.getElementById('meeting').value='';document.getElementById('preview').textContent='';document.getElementById('modal').classList.add('open')}
