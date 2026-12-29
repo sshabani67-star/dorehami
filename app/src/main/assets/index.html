@@ -118,7 +118,15 @@ return `<article class="card ${t.status==='done'?'done':''} ${priority?'priority
 ${t.status!=='new'?`<button class="small" onclick="back(${Number(t.id)})">↩ برگشت</button>`:''}
 <button class="small danger" onclick="removeTask(${Number(t.id)})">حذف</button>
 </div></article>`
-}function advance(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=t.status==='new'?'current':'done';persist();render()}
+}function setPriority(id,color){
+let t=tasks.find(x=>x.id===id);
+if(!t)return;
+t.priority=color;
+persist();
+render();
+}
+
+function advance(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=t.status==='new'?'current':'done';persist();render()}function advance(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=t.status==='new'?'current':'done';persist();render()}
 function back(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=t.status==='done'?'current':'new';persist();render()}
 function removeTask(id){if(confirm('این کار برای همیشه حذف شود؟')){tasks=tasks.filter(x=>x.id!==id);persist();render()}}
 function openModal(){editingId=null;imported=[];document.getElementById('formHeading').textContent='ثبت کار';['title','person','phone'].forEach(x=>document.getElementById(x).value='');document.getElementById('date').value='';document.getElementById('meeting').value='';document.getElementById('preview').textContent='';document.getElementById('modal').classList.add('open')}
