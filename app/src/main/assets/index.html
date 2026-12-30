@@ -28,7 +28,7 @@
 .preview{font-size:11px;margin-top:7px;line-height:1.8}.meeting b{display:block;margin-bottom:4px}.meeting span{color:#8a93a3;font-size:11px}
 .personbox{background:#fff;border:1px solid #e8ebf2;border-radius:13px;padding:12px;margin-bottom:9px}
 .personhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.personhead b{font-size:13px}
-.smsbtn{background:#07865c;color:#fff}.balebtn{background:#1769aa;color:#fff}.hint{font-size:11px;color:#7a8497;line-height:1.8}
+.balebtn{background:#1769aa;color:#fff}.hint{font-size:11px;color:#7a8497;line-height:1.8}
   .card.priority-yellow{background:#fff3b0;border:2px solid #e5b800}
 .card.priority-orange{background:#ffd0a3;border:2px solid #ed851f}
 .card.priority-red{background:#ffb3b3;border:2px solid #dc2626;position:relative}
@@ -74,13 +74,7 @@ opacity:.22;pointer-events:none
 <div class="actions"><button class="btn" onclick="saveTask()">ذخیره</button><button class="small" onclick="closeModal()">انصراف</button></div>
 </div></div>
 
-<div class="modal" id="smsModal"><div class="sheet">
-<h3>پیش‌نمایش پیامک</h3><div class="field"><label>شماره گیرنده</label><input id="smsPhone" readonly></div>
-<div class="field"><label>متن پیامک</label><textarea id="smsText" rows="7"></textarea></div>
-<div class="field"><label>سیم‌کارت</label><select id="simSelect"><option value="-1">سیم‌کارت پیش‌فرض گوشی</option></select></div>
-<p class="hint">پیامک فقط پس از فشردن دکمه ارسال، با اجازه شما ارسال می‌شود. ارسال خودکار یا زمان‌بندی‌شده وجود ندارد.</p>
-<div class="actions"><button class="btn smsbtn" onclick="alert('دکمه کلیک شد');confirmSms()">تأیید و ارسال</button><button class="small" onclick="closeSms()">انصراف</button></div>
-</div></div>
+
 
 <div class="modal" id="baleModal"><div class="sheet">
 <h3>پیش‌نمایش پیام در بله</h3>
@@ -112,7 +106,7 @@ let tasks=JSON.parse(localStorage.getItem(KEY)||'null')||[
 {id:1,title:'پیگیری گزارش فروش',person:'علی',phone:'',date:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',meeting:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',status:'new'},
 {id:2,title:'ارسال فایل جلسه',person:'مریم',phone:'',date:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',meeting:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',status:'current'},
 {id:3,title:'هماهنگی جلسه بعد',person:'رضا',phone:'',date:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',meeting:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',status:'done'}];
-let tab='new',imported=[],editingId=null,smsDraft=null,baleDraft=null;
+let tab='new',imported=[],editingId=null,baleDraft=null;
 function persist(){localStorage.setItem(KEY,JSON.stringify(tasks))}
 function showTab(t){tab=t;document.querySelectorAll('.tab').forEach((x,i)=>x.classList.toggle('active',['new','current','done','meetings'][i]===t));render()}
 function render(){
@@ -123,10 +117,10 @@ document.getElementById('heading').textContent={new:'کارهای جدید',curr
 let el=document.getElementById('list');
 if(tab==='meetings'){let groups={};tasks.forEach(t=>(groups[t.meeting]??=[]).push(t));let ks=Object.keys(groups).sort().reverse();
 el.innerHTML=ks.length?ks.map(k=>`<div class="meeting" onclick="viewMeeting(${JSON.stringify(k)})"><b>${esc(k)}</b><span>${groups[k].length} کار</span></div>`).join(''):'<div class="empty">هنوز جلسه‌ای ثبت نشده است.</div>';return}
-if(tab==='new'){el.innerHTML=renderPeopleSms();return}
+if(tab==='new'){el.innerHTML=renderPeopleBale();return}
 let arr=tasks.filter(x=>x.status===tab);el.innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">کاری در این بخش نیست.</div>';
 }
-function renderPeopleSms(){
+function renderPeopleBale(){
  let arr=tasks.filter(x=>x.status==='new');
  if(!arr.length)return '<div class="empty">کار جدیدی وجود ندارد.</div>';
  let people={};
@@ -138,7 +132,7 @@ function renderPeopleSms(){
   `<div class="personbox">
    <div class="personhead">
     <b>${esc(p)} · ${people[p].length} کار جدید</b>
-    <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="small smsbtn" data-person="${esc(p)}" onclick="prepareSms(this.dataset.person)">ارسال پیامک</button><button class="small balebtn" data-person="${esc(p)}" onclick="prepareBale(this.dataset.person)">ارسال در بله</button></div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="small balebtn" data-person="${esc(p)}" onclick="prepareBale(this.dataset.person,'new','')">ارسال در بله</button></div>
    </div>
    <div class="hint">${people[p].map(t=>'• '+esc(t.title)).join('<br>')}</div>
    <div class="hint">شماره: ${esc(people[p].find(t=>t.phone)?.phone||'ثبت نشده')}</div>
@@ -161,6 +155,7 @@ return `<article class="card ${t.status==='done'?'done':''} ${priority?'priority
 <button style="background:#e5e7eb" onclick="setPriority(${Number(t.id)},'')">حذف رنگ</button>
 </div>
 <div class="actions">
+<button class="small balebtn" data-person="${esc((t.person||'بدون نام').trim())}" data-status="${esc(t.status)}" data-meeting="${esc(String(tab).startsWith('meeting:')?String(tab).slice(8):'')}" onclick="prepareBale(this.dataset.person,this.dataset.status,this.dataset.meeting)">ارسال در بله</button>
 <button class="small" onclick="editTask(${Number(t.id)})">ویرایش</button>
 ${t.status!=='new'?`<button class="small" onclick="back(${Number(t.id)})">↩ برگشت</button>`:''}
 <button class="small danger" onclick="removeTask(${Number(t.id)})">حذف</button>
@@ -191,19 +186,14 @@ let r=new FileReader();r.onload=ev=>{let wb=XLSX.read(ev.target.result,{type:'ar
 imported=rows.map(x=>{let keys=Object.keys(x),find=a=>keys.find(k=>a.includes(String(k).trim().toLowerCase()));let kt=find(['کار','عنوان','task']),pk=find(['مسئول','person','assignee','owner']),ph=find(['شماره موبایل','موبایل','تلفن','phone','mobile']);return {title:kt?String(x[kt]).trim():'',person:pk?String(x[pk]).trim():'',phone:ph?String(x[ph]).trim():''}}).filter(x=>x.title);
 document.getElementById('preview').textContent=`${imported.length} ردیف آماده ورود است.`};r.readAsArrayBuffer(f)}
 function viewMeeting(m){tab='meeting:'+m;document.getElementById('heading').textContent=m;document.getElementById('list').innerHTML=tasks.filter(x=>x.meeting===m).map(card).join('')||'<div class="empty">کاری ثبت نشده.</div>'}
-function prepareSms(person){alert('دکمه ارسال پیامک کلیک شد');
-let arr=tasks.filter(t=>t.status==='new'&&(t.person||'بدون نام').trim()===person);if(!arr.length)return;
-let phone=arr.find(t=>t.phone)?.phone||'';if(!phone)return alert('ابتدا شماره موبایل این مسئول را در ویرایش یکی از کارهای او ثبت کنید.');
-smsDraft={person,phone,ids:arr.map(t=>t.id)};
-document.getElementById('smsPhone').value=phone;
-document.getElementById('smsText').value='یادآوری کارهای شما در دورهمی رهیاری:\\n'+arr.map((t,i)=>(i+1)+'- '+t.title).join('\\n');
-let sel=document.getElementById('simSelect');sel.innerHTML='<option value="-1">سیم‌کارت پیش‌فرض گوشی</option>';
-if(window.AndroidBridge){try{let raw=AndroidBridge.getSubscriptions();let subs=JSON.parse(raw||'[]');subs.forEach(s=>{let o=document.createElement('option');o.value=s.id;o.textContent=s.label;sel.appendChild(o);if(/irancell|ایرانسل/i.test(s.label))sel.value=String(s.id)})}catch(e){}}
-document.getElementById('smsModal').classList.add('open');
-}
-function prepareBale(person){
-let arr=tasks.filter(t=>t.status==='new'&&(t.person||'بدون نام').trim()===person);
-if(!arr.length)return;
+function prepareBale(person,statusFilter,meetingFilter){
+let arr=tasks.filter(t=>{
+ const samePerson=(t.person||'بدون نام').trim()===person;
+ const sameStatus=!statusFilter||t.status===statusFilter;
+ const sameMeeting=!meetingFilter||t.meeting===meetingFilter;
+ return samePerson&&sameStatus&&sameMeeting;
+});
+if(!arr.length)return alert('برای این مسئول کاری در این بخش وجود ندارد.');
 let phone=normalizePhone(arr.find(t=>t.phone)?.phone||'');
 if(!phone)return alert('ابتدا شماره موبایل این مسئول را در ویرایش یکی از کارهای او ثبت کنید.');
 let username=BALE_USERS[phone];
@@ -211,6 +201,8 @@ if(!username)return alert('نام کاربری بله برای این شماره
 let message='سلام؛\nیادآوری کارهای شما در دورهمی سه‌شنبه:\n\n'+arr.map((t,i)=>toPersianDigits(i+1)+'- '+t.title).join('\n');
 baleDraft={person,username,message};
 document.getElementById('baleText').value=message;
+document.getElementById('baleText').setAttribute('dir','rtl');
+document.getElementById('baleText').style.textAlign='right';
 document.getElementById('baleModal').classList.add('open');
 }
 function closeBale(){document.getElementById('baleModal').classList.remove('open');baleDraft=null}
@@ -249,16 +241,6 @@ if(navigator.clipboard && navigator.clipboard.writeText){
   alert('گفت‌وگوی مخاطب باز شد. متن پیام را در بله جای‌گذاری و ارسال کنید.');
 }
 closeBale();
-}
-function closeSms(){document.getElementById('smsModal').classList.remove('open');smsDraft=null}
-function confirmSms(){
-alert('دکمه ارسال فعال است');
-if(!smsDraft)return;
-let phone=document.getElementById('smsPhone').value.trim(),message=document.getElementById('smsText').value.trim(),sim=parseInt(document.getElementById('simSelect').value,10);if(!phone||!message)return alert('شماره و متن پیامک لازم است.');
-if(!window.AndroidBridge){return alert('ارسال پیامک فقط در نسخه نصب‌شده اندروید امکان‌پذیر است.')}
-if(!confirm('پیامک برای '+smsDraft.person+' ارسال شود؟'))return;
-AndroidBridge.sendSms(phone,message,sim);
-closeSms();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
 render();
