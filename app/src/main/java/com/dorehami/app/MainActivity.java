@@ -165,6 +165,31 @@ public class MainActivity extends Activity {
                 sendPendingSms();
             });
         }
+
+        // ارسال متن از طریق منوی اشتراک‌گذاری، شامل بله
+        @JavascriptInterface
+        public void shareToBale(String message) {
+
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_SEND);
+                    intent.setType("text/plain");
+                    intent.putExtra(Intent.EXTRA_TEXT, message);
+
+                    Intent chooser = Intent.createChooser(
+                            intent,
+                            "ارسال پیام در بله"
+                    );
+
+                    startActivity(chooser);
+
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                            "خطا در باز کردن منوی ارسال",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }
     }
 
     private void sendPendingSms() {
