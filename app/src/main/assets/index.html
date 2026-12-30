@@ -114,8 +114,9 @@ function renderPeopleSms(){
   `<div class="personbox">
    <div class="personhead">
     <b>${esc(p)} · ${people[p].length} کار جدید</b>
-    <button class="small smsbtn" data-person="${esc(p)}" onclick="prepareSms(this.dataset.person)">ارسال پیامک</button>
-   </div>
+<button class="small smsbtn" data-person="${esc(p)}" onclick="prepareSms(this.dataset.person)">ارسال پیامک</button>
+<button class="small" style="background:#168b65;color:white" data-person="${esc(p)}" onclick="prepareBale(this.dataset.person)">ارسال در بله</button>
+</div>
    <div class="hint">${people[p].map(t=>'• '+esc(t.title)).join('<br>')}</div>
    <div class="hint">شماره: ${esc(people[p].find(t=>t.phone)?.phone||'ثبت نشده')}</div>
   </div>`
@@ -178,6 +179,35 @@ if(window.AndroidBridge){try{let raw=AndroidBridge.getSubscriptions();let subs=J
 document.getElementById('smsModal').classList.add('open');
 }
 function closeSms(){document.getElementById('smsModal').classList.remove('open');smsDraft=null}
+  let baleDraft=null;
+
+function prepareBale(person){
+ let arr=tasks.filter(t=>t.status==='new'&&(t.person||'بدون نام').trim()===person);
+ if(!arr.length)return;
+ baleDraft=person;
+ document.getElementById('baleText').value=
+ 'یادآوری کارهای شما در دورهمی رهیاری:\n'+
+ arr.map((t,i)=>(i+1)+'- '+t.title).join('\n');
+ document.getElementById('baleModal').classList.add('open');
+}
+
+function closeBale(){
+ document.getElementById('baleModal').classList.remove('open');
+ baleDraft=null;
+}
+
+function confirmBale(){
+ let message=document.getElementById('baleText').value.trim();
+ if(!message)return alert('متن پیام خالی است.');
+ if(window.AndroidBridge){
+  AndroidBridge.shareToBale(message);
+ }else if(navigator.share){
+  navigator.share({text:message}).catch(()=>{});
+ }else{
+  alert('این قابلیت در این مرورگر پشتیبانی نمی‌شود.');
+ }
+ closeBale();
+}
 function confirmSms(){
 alert('دکمه ارسال فعال است');
 if(!smsDraft)return;
@@ -189,4 +219,21 @@ closeSms();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
 render();
-</script></body></html>
+</script>
+
+<div class="modal" id="baleModal">
+ <div class="sheet">
+  <h3>پیش‌نمایش پیام بله</h3>
+  <div class="field">
+   <label>متن پیام</label>
+   <textarea id="baleText" rows="8"></textarea>
+  </div>
+  <div class="actions">
+   <button class="btn" style="background:#168b65" onclick="confirmBale()">باز کردن بله</button>
+   <button class="small" onclick="closeBale()">انصراف</button>
+  </div>
+ </div>
+</div>
+
+</body>
+</html>
