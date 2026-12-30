@@ -103,11 +103,24 @@ if(tab==='new'){el.innerHTML=renderPeopleSms();return}
 let arr=tasks.filter(x=>x.status===tab);el.innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">کاری در این بخش نیست.</div>';
 }
 function renderPeopleSms(){
-let arr=tasks.filter(x=>x.status==='new');if(!arr.length)return '<div class="empty">کار جدیدی وجود ندارد.</div>';
-let people={};arr.forEach(t=>{let k=(t.person||'بدون نام').trim();(people[k]??=[]).push(t)});
-return Object.keys(people).map(p=>`<div class="personbox"><div class="personhead"><b>${esc(p)} · ${people[p].length} کار جدید</b><button class="small smsbtn" onclick="prepareSms(${JSON.stringify(p)})">ارسال پیامک</button></div><div class="hint">${people[p].map(t=>'• '+esc(t.title)).join('<br>')}</div><div class="hint">شماره: ${esc(people[p].find(t=>t.phone)?.phone||'ثبت نشده')}</div></div>`).join('')+
-arr.map(card).join('');
-}
+ let arr=tasks.filter(x=>x.status==='new');
+ if(!arr.length)return '<div class="empty">کار جدیدی وجود ندارد.</div>';
+ let people={};
+ arr.forEach(t=>{
+  let k=(t.person||'بدون نام').trim();
+  (people[k]??=[]).push(t);
+ });
+ return Object.keys(people).map(p=>
+  `<div class="personbox">
+   <div class="personhead">
+    <b>${esc(p)} · ${people[p].length} کار جدید</b>
+    <button class="small smsbtn" data-person="${esc(p)}" onclick="prepareSms(this.dataset.person)">ارسال پیامک</button>
+   </div>
+   <div class="hint">${people[p].map(t=>'• '+esc(t.title)).join('<br>')}</div>
+   <div class="hint">شماره: ${esc(people[p].find(t=>t.phone)?.phone||'ثبت نشده')}</div>
+  </div>`
+ ).join('')+arr.map(card).join('');
+}}
 function card(t){
 let priority=t.priority||'';
 return `<article class="card ${t.status==='done'?'done':''} ${priority?'priority-'+priority:''}">
