@@ -120,7 +120,7 @@ function renderPeopleSms(){
    <div class="hint">شماره: ${esc(people[p].find(t=>t.phone)?.phone||'ثبت نشده')}</div>
   </div>`
  ).join('')+arr.map(card).join('');
-}}
+}
 function card(t){
 let priority=t.priority||'';
 return `<article class="card ${t.status==='done'?'done':''} ${priority?'priority-'+priority:''}">
