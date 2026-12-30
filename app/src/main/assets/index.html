@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -43,7 +42,7 @@ body{margin:0;background:#f4f6fb;color:#172033;font-family:Tahoma,Arial,sans-ser
 .meeting b{display:block;margin-bottom:4px}
 .meeting span{color:#8a93a3;font-size:11px}
 .personbox{background:#fff;border:1px solid #e8ebf2;border-radius:13px;padding:12px;margin-bottom:9px}
-.personhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.personhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .personhead b{font-size:13px}
 .smsbtn{background:#07865c;color:#fff}
 .hint{font-size:11px;color:#7a8497;line-height:1.8}
@@ -107,7 +106,7 @@ body{margin:0;background:#f4f6fb;color:#172033;font-family:Tahoma,Arial,sans-ser
 <div class="field"><label>سیم‌کارت</label><select id="simSelect"><option value="-1">سیم‌کارت پیش‌فرض گوشی</option></select></div>
 <p class="hint">پیامک فقط پس از فشردن دکمه ارسال، با اجازه شما ارسال می‌شود. ارسال خودکار یا زمان‌بندی‌شده وجود ندارد.</p>
 <div class="actions">
-<button class="btn smsbtn" onclick="alert('دکمه کلیک شد');confirmSms()">تأیید و ارسال</button>
+<button class="btn smsbtn" onclick="confirmSms()">تأیید و ارسال</button>
 <button class="small" onclick="closeSms()">انصراف</button>
 </div>
 </div>
@@ -116,15 +115,27 @@ body{margin:0;background:#f4f6fb;color:#172033;font-family:Tahoma,Arial,sans-ser
 <script>
 const KEY='dorehami_tasks_v1';
 
+/* فهرست مخفی مخاطبان بله؛ برای افزودن مخاطب جدید، یک سطر مشابه اضافه می‌شود. */
+const BALE_USERS={
+  '09120475449':'aliseyyed110'
+};
+
 let tasks=JSON.parse(localStorage.getItem(KEY)||'null')||[
 {id:1,title:'پیگیری گزارش فروش',person:'علی',phone:'',date:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',meeting:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',status:'new'},
 {id:2,title:'ارسال فایل جلسه',person:'مریم',phone:'',date:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',meeting:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',status:'current'},
 {id:3,title:'هماهنگی جلسه بعد',person:'رضا',phone:'',date:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',meeting:'سه‌شنبه ۱۴۰۵/۱۰/۰۷',status:'done'}
 ];
 
-let tab='new',imported=[],editingId=null,smsDraft=null;
+let tab='new',imported=[],editingId=null,smsDraft=null,baleDraft=null;
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(tasks))}
+
+function normalizePhone(phone){
+return String(phone||'')
+.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+.replace(/\D/g,'');
+}
 
 function showTab(t){
 tab=t;
@@ -318,7 +329,6 @@ document.getElementById('list').innerHTML=tasks.filter(x=>x.meeting===m).map(car
 }
 
 function prepareSms(person){
-alert('دکمه ارسال پیامک کلیک شد');
 let arr=tasks.filter(t=>t.status==='new'&&(t.person||'بدون نام').trim()===person);
 if(!arr.length)return;
 
@@ -354,18 +364,22 @@ document.getElementById('smsModal').classList.remove('open');
 smsDraft=null;
 }
 
-let baleDraft=null;
-
 function prepareBale(person){
 let arr=tasks.filter(t=>t.status==='new'&&(t.person||'بدون نام').trim()===person);
 if(!arr.length)return;
 
-baleDraft=person;
+let phone=normalizePhone(arr.find(t=>t.phone)?.phone||'');
+if(!phone)return alert('ابتدا شماره موبایل این مسئول را در ویرایش یکی از کارهای او ثبت کنید.');
 
-document.getElementById('baleText').value=
-'یادآوری کارهای شما در دورهمی رهیاری:\n\n'+
+let username=BALE_USERS[phone];
+if(!username)return alert('شناسه بله این مخاطب هنوز در برنامه ثبت نشده است.');
+
+baleDraft={person,username};
+
+let message='یادآوری کارهای شما در دورهمی رهیاری:\n\n'+
 arr.map((t,i)=>(i+1)+'- '+t.title).join('\n');
 
+document.getElementById('baleText').value=message;
 document.getElementById('baleModal').classList.add('open');
 }
 
@@ -377,21 +391,17 @@ baleDraft=null;
 function confirmBale(){
 let message=document.getElementById('baleText').value.trim();
 if(!message)return alert('متن پیام خالی است.');
+if(!baleDraft)return;
 
 if(window.AndroidBridge){
-AndroidBridge.shareToBale(message);
-}
-else if(navigator.share){
-navigator.share({text:message}).catch(()=>{});
-}
-else{
-alert('این قابلیت در این مرورگر پشتیبانی نمی‌شود.');
-}
+AndroidBridge.openBale(baleDraft.username,message);
 closeBale();
+}else{
+alert('این قابلیت فقط در نسخه نصب‌شده اندروید امکان‌پذیر است.');
+}
 }
 
 function confirmSms(){
-alert('دکمه ارسال فعال است');
 if(!smsDraft)return;
 
 let phone=document.getElementById('smsPhone').value.trim();
