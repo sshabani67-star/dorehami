@@ -1,4 +1,3 @@
-
 package com.dorehami.app;
 
 import android.app.Activity;
@@ -7,6 +6,8 @@ import android.os.Build;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.net.Uri;
 import android.webkit.*;
 import android.telephony.SmsManager;
@@ -166,26 +167,51 @@ public class MainActivity extends Activity {
             });
         }
 
-        // ارسال متن از طریق منوی اشتراک‌گذاری، شامل بله
+        // بازکردن گفت‌وگوی مخاطب در بله و کپی متن یادآوری
         @JavascriptInterface
-        public void shareToBale(String message) {
+        public void openBale(String username, String message) {
 
             runOnUiThread(() -> {
-                try {
-                    Intent intent = new Intent(Intent.ACTION_SEND);
-                    intent.setType("text/plain");
-                    intent.putExtra(Intent.EXTRA_TEXT, message);
 
-                    Intent chooser = Intent.createChooser(
-                            intent,
-                            "ارسال پیام در بله"
+                if (username == null || username.trim().isEmpty()
+                        || message == null || message.trim().isEmpty()) {
+
+                    Toast.makeText(MainActivity.this,
+                            "اطلاعات مخاطب یا متن پیام کامل نیست.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                try {
+
+                    ClipboardManager clipboard =
+                            (ClipboardManager) getSystemService(
+                                    CLIPBOARD_SERVICE);
+
+                    ClipData clip = ClipData.newPlainText(
+                            "متن یادآوری دورهمی",
+                            message
                     );
 
-                    startActivity(chooser);
+                    clipboard.setPrimaryClip(clip);
+
+                    String cleanUsername = username.trim().replace("@", "");
+
+                    Intent intent = new Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://ble.ir/" + cleanUsername)
+                    );
+
+                    startActivity(intent);
+
+                    Toast.makeText(MainActivity.this,
+                            "متن پیام کپی شد؛ در بله جای‌گذاری کنید.",
+                            Toast.LENGTH_LONG).show();
 
                 } catch (Exception e) {
+
                     Toast.makeText(MainActivity.this,
-                            "خطا در باز کردن منوی ارسال",
+                            "خطا در باز کردن گفت‌وگوی بله",
                             Toast.LENGTH_LONG).show();
                 }
             });
