@@ -154,7 +154,7 @@ let r=new FileReader();r.onload=ev=>{let wb=XLSX.read(ev.target.result,{type:'ar
 imported=rows.map(x=>{let keys=Object.keys(x),find=a=>keys.find(k=>a.includes(String(k).trim().toLowerCase()));let kt=find(['کار','عنوان','task']),pk=find(['مسئول','person','assignee','owner']),ph=find(['شماره موبایل','موبایل','تلفن','phone','mobile']);return {title:kt?String(x[kt]).trim():'',person:pk?String(x[pk]).trim():'',phone:ph?String(x[ph]).trim():''}}).filter(x=>x.title);
 document.getElementById('preview').textContent=`${imported.length} ردیف آماده ورود است.`};r.readAsArrayBuffer(f)}
 function viewMeeting(m){tab='meeting:'+m;document.getElementById('heading').textContent=m;document.getElementById('list').innerHTML=tasks.filter(x=>x.meeting===m).map(card).join('')||'<div class="empty">کاری ثبت نشده.</div>'}
-function prepareSms(person){
+function prepareSms(person){alert('دکمه ارسال پیامک کلیک شد');
 let arr=tasks.filter(t=>t.status==='new'&&(t.person||'بدون نام').trim()===person);if(!arr.length)return;
 let phone=arr.find(t=>t.phone)?.phone||'';if(!phone)return alert('ابتدا شماره موبایل این مسئول را در ویرایش یکی از کارهای او ثبت کنید.');
 smsDraft={person,phone,ids:arr.map(t=>t.id)};
